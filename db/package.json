@@ -1,0 +1,12 @@
+{
+  "name": "@morning-brief/db",
+  "private": true,
+  "scripts": {
+    "migrate:up": "node-pg-migrate up --migrations-dir migrations",
+    "migrate:down": "node-pg-migrate down --migrations-dir migrations"
+  },
+  "dependencies": {
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1"
+  }
+}

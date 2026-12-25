@@ -1,0 +1,68 @@
+name: mini-morning-brief
+
+x-database-url: &database-url
+  DATABASE_URL: postgres://${POSTGRES_USER:-brief}:${POSTGRES_PASSWORD:-brief_local_only}@db:5432/${POSTGRES_DB:-morning_brief}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-brief}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brief_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-morning_brief}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP: the image's temporary init server only listens on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: ./db
+    environment: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  import:
+    build: ./jobs/importer
+    environment: *database-url
+    command: ["/data/sample-prices.csv"]
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    build: ./apps/api
+    environment:
+      <<: *database-url
+      PORT: "3001"
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:3001"
+    depends_on:
+      import:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/instruments"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./apps/web
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

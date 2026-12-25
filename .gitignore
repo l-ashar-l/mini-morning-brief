@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo

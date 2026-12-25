@@ -4,7 +4,6 @@ Add stocks to a watchlist and get a short, fact-only brief for each one from end
 
 **Live app:** 
 https://mini-morning-brief-flame-gamma.vercel.app 
-(API: https://mini-morning-brief-api-nine.vercel.app/brief)
 
 ## Run it
 
